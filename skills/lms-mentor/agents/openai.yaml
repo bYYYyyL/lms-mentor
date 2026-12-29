@@ -1,0 +1,4 @@
+interface:
+  display_name: "LMS Mentor"
+  short_description: "用 Computer Use 自动打开、完成并提交 CS 作业，讲解 AP CSA 考点"
+  default_prompt: "使用 $lms-mentor，直接调用 Computer Use 打开当前 CS 课程，完成并提交待交作业，再总结考点。遇到登录或验证时停下并提醒我。"

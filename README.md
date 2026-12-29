@@ -1,8 +1,8 @@
 # LMS Mentor
 
-LMS Mentor 是一个面向 CS LMS 作业的 Agent Skill。它帮助用户定位并检查选定的作业、提交答案，并结合题目讲解 AP Computer Science A（AP CSA）知识点和难题陷阱。
+在支持 Computer Use 的会话中，发送 `$lms-mentor` 即可打开 CS LMS，按截止时间依次完成、检查并提交当前课程的待交作业。交卷后，技能会核实提交状态，再结合题目讲解 AP CSA 知识点、易错条件和难题。
 
-> **提交说明：**确认要处理哪些作业，即表示授权 agent 完成并直接提交这些作业。使用前请了解课程和作业的相关要求。
+**直接调用会提交作业。** 只想查看时，请发送 `$lms-mentor 只列出待提交作业，不作答、不提交`。也可以点名某份作业，例如 `$lms-mentor 只完成并提交 AP42 的选择题作业`。
 
 ## 安装
 
@@ -20,32 +20,25 @@ npx skills add bYYYyyL/lms-mentor --skill lms-mentor
 
 不同 agent 的安装方式和搜索范围不同。只提供名称不一定能找到本项目；提供仓库地址可以明确安装来源。
 
-## 使用方法
+## 第一次使用
 
-1. 在 agent 能够操作的浏览器或应用中打开并登录 CS LMS；必要时提供课程页面或 LMS 地址。
-2. 按所用 agent 的要求启用浏览器或设备操作工具，并授予必要权限。
-3. 发送：“使用 LMS Mentor，列出当前课程的待提交作业。”
-4. 确认需要完成并提交的作业，之后查看提交状态和知识点讲解。
+在常用浏览器中登录 LMS，然后打开 CS 课程页，或在第一次调用时附上课程链接。技能会自动调用当前会话提供的 Computer Use，优先复用已登录的浏览器。无需单独发送 Computer Use 指令。
 
-技能会按知识点解释规则和题目推理，说明难题的潜在陷阱，并列出较难题目的题号。
+如果希望关闭课程标签页后也能直接打开，可以把以下内容保存到用户目录下的 `.config/lms-mentor/course.json`，换成自己的课程地址和标题。这个文件独立于技能安装目录，只在本机使用。只填普通课程链接，不要放入登录令牌、密码或 Cookie。
 
-## 使用前了解
-
-- **浏览器和设备：**技能优先使用用户指定或已登录的可操作会话。优先使用 agent 已有的控制工具；在支持本地 Python 和图形界面的桌面环境，也可按技能内的浏览器连接指南配置 Playwright 辅助程序，在独立浏览器窗口中手动登录。设备、浏览器和应用的支持情况仍取决于运行环境及权限。
-- **登录：**遇到登录、验证码或会话过期时，请在浏览器或应用中自行处理，不要在聊天中发送密码。
-- **连接失败：**agent 会提醒用户，不自动等待或重试；处理问题后，明确要求它继续。
-- **验证范围：**仓库中的技能已通过格式校验，并测试过从 GitHub 安装；尚未验证所有 agent、设备和 LMS 环境。
-
-## 项目结构
-
-```text
-lms-mentor/
-├── README.md
-└── skills/
-    └── lms-mentor/
-        ├── SKILL.md
-        ├── references/browser-setup.md
-        └── scripts/browser_session.py
+```json
+{
+  "course_url": "https://lms.example.org/student/course/4",
+  "course_title": "AP Computer Science A",
+  "browser": "Edge"
+}
 ```
 
-`SKILL.md` 包含技能的触发描述和执行规则；本页面说明如何安装和使用。
+## 运行时会发生什么
+
+- 默认处理本次启动时待提交的常规作业和编程作业。考试、测验、教师追问、补交、订正和重复练习不在默认范围内。
+- 登录失效或需要验证时，技能会停下并提醒你。在原浏览器中完成验证后回复“继续”，技能会核对已有进度。提交结果不明确时不会重复交卷。
+- 如果当前会话没有 Computer Use，技能会按[连接指南](skills/lms-mentor/references/browser-setup.md)检查可用的浏览器工具。安装技能本身不会开通设备权限，平台要求的授权和确认仍需完成。
+- 实际测试已覆盖通过 Computer Use 打开 Edge 中的课程、识别登录状态和读取待交数量。尚未在真实作业上验证完整的作答和交卷流程。
+
+[查看执行规则](skills/lms-mentor/SKILL.md) · [查看 Codex 默认提示](skills/lms-mentor/agents/openai.yaml)
